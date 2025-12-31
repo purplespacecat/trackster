@@ -132,3 +132,8 @@ dmypy.json
 *~
 .DS_Store
 *.db
+
+# MLOps / Monitoring
+grafana/data/
+prometheus/data/
+jaeger/data/

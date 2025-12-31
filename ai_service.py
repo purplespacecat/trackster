@@ -1,23 +1,36 @@
-from google import genai
-from google.genai import types
-import os
-from dotenv import load_dotenv
+"""
+AI Service module - integrates LLM providers with circuit breaker and observability.
+This module now uses the provider factory pattern for flexible LLM provider selection.
+"""
 
-# Load environment variables
-load_dotenv()
+from llm_providers.factory import ProviderFactory
+from config import settings
+from monitoring.logging_config import get_logger
+from opentelemetry import trace
 
-# Configure Gemini API with the new SDK
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+logger = get_logger(__name__)
+tracer = trace.get_tracer(__name__)
 
-# Initialize the client
-client = None
-if GEMINI_API_KEY:
-    client = genai.Client(api_key=GEMINI_API_KEY)
+# Initialize provider factory with settings
+provider_factory = ProviderFactory(settings)
+
+logger.info(
+    "AI service initialized",
+    provider=settings.llm_provider,
+    providers_available=list(provider_factory._providers.keys())
+)
 
 
 def generate_notes_summary(notes: list[dict], count: int = 6) -> str:
     """
-    Generate an AI summary of the last N notes using Gemini.
+    Generate an AI summary of the last N notes using the configured LLM provider.
+
+    This function now uses the provider factory with:
+    - Automatic provider selection based on configuration
+    - Circuit breaker pattern for resilience
+    - Automatic retry with exponential backoff
+    - Fallback to alternative provider if primary fails
+    - Full observability (metrics, tracing, logging)
 
     Args:
         notes: List of note dictionaries with 'text' and 'timestamp' fields
@@ -26,40 +39,40 @@ def generate_notes_summary(notes: list[dict], count: int = 6) -> str:
     Returns:
         str: AI-generated summary text
     """
-    if not client:
-        return "Error: GEMINI_API_KEY not found in environment variables. Please add it to your .env file."
+    with tracer.start_as_current_span("generate_notes_summary") as span:
+        span.set_attribute("note_count", count)
+        span.set_attribute("llm_provider", settings.llm_provider)
 
-    if not notes:
-        return "No notes available to summarize."
+        try:
+            logger.info(
+                "Generating summary",
+                provider=settings.llm_provider,
+                note_count=count
+            )
 
-    # Format notes for the prompt
-    notes_text = ""
-    for i, note in enumerate(notes, 1):
-        timestamp = note.get("timestamp", "")
-        text = note.get("text", "")
-        notes_text += f"{i}. [{timestamp}] {text}\n"
+            # Use provider factory with resilience features
+            summary = provider_factory.generate_summary_with_resilience(
+                notes=notes,
+                count=count
+            )
 
-    # Create the prompt
-    prompt = f"""You are analyzing a personal journal. Here are the last {len(notes)} entries:
+            span.set_attribute("summary_length", len(summary))
+            logger.info(
+                "Summary generated successfully",
+                provider=settings.llm_provider,
+                summary_length=len(summary)
+            )
 
-{notes_text}
+            return summary
 
-Please provide a thoughtful summary that includes:
-- A brief overview (2-3 sentences)
-- Main themes or recurring topics
-- Overall mood or sentiment
-- Any notable patterns or insights
+        except Exception as e:
+            error_msg = f"Failed to generate summary: {str(e)}"
+            logger.error(
+                "Summary generation failed",
+                error=str(e),
+                provider=settings.llm_provider
+            )
+            span.set_attribute("error", True)
+            span.set_attribute("error_message", str(e))
 
-Keep the summary concise but insightful."""
-
-    try:
-        # gemini-2.5-flash-lite
-        #  (most stable free model)
-        response = client.models.generate_content(
-            model="gemini-2.5-flash-lite", contents=prompt
-        )
-        return response.text
-
-    except Exception as e:
-        # Return the raw error from the API
-        return f"API Error: {str(e)}"
+            return error_msg

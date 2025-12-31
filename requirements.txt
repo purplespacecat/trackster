@@ -1,9 +1,38 @@
+# FastAPI & Web Framework
 fastapi==0.115.5
 uvicorn[standard]==0.32.1
 pydantic==2.10.3
+pydantic-settings==2.6.1
+
+# Database
 sqlalchemy==2.0.36
-reflex==0.6.5
 alembic==1.14.0
+
+# UI Framework
+reflex==0.6.5
+
+# LLM Providers
 google-genai==1.56.0
+ollama==0.4.4
+
+# Utilities
 python-dotenv==1.0.1
 httpx==0.28.1
+
+# Monitoring & Observability
+prometheus-client==0.21.0
+prometheus-fastapi-instrumentator==7.0.0
+
+# OpenTelemetry - Tracing
+opentelemetry-api==1.28.2
+opentelemetry-sdk==1.28.2
+opentelemetry-instrumentation-fastapi==0.49b2
+opentelemetry-exporter-jaeger==1.28.2
+
+# Resilience & Circuit Breaker
+pybreaker==1.2.0
+tenacity==9.0.0
+
+# Structured Logging
+structlog==24.4.0
+python-json-logger==3.2.1

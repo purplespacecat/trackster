@@ -47,7 +47,19 @@ The UI will open automatically in your browser at `http://localhost:3000`
 ## Features
 
 - **Note-taking** with automatic timestamps
-- **AI-powered summaries** using Google Gemini 2.5 to analyze your notes
+- **AI-powered summaries** with multiple LLM providers:
+  - **Google Gemini 2.5** (cloud-based)
+  - **Ollama** (self-hosted, llama3.2)
+  - Toggle between providers via environment variable
+- **MLOps Observability Stack**:
+  - Prometheus metrics for monitoring
+  - Grafana dashboards for visualization
+  - OpenTelemetry distributed tracing with Jaeger
+  - Structured JSON logging
+- **Resilience Patterns**:
+  - Circuit breaker for fault isolation
+  - Automatic retry with exponential backoff
+  - Fallback to alternate provider on failure
 - **Delete notes** with dedicated delete buttons next to each note
 - **FastAPI backend** for robust REST API
 - **Reflex UI** for modern, reactive interface (pure Python, no HTML/CSS/JS needed!)
@@ -81,9 +93,63 @@ Interactive API documentation is available at:
 - **Backend**: FastAPI + Pydantic + SQLAlchemy
 - **Frontend**: Reflex (Python-based reactive web framework)
 - **Database**: SQLite
-- **AI**: Google Gemini 2.5 (gemini-2.5-flash-lite model)
+- **AI/LLM**:
+  - Google Gemini 2.5 (gemini-2.5-flash-lite model)
+  - Ollama (llama3.2, self-hosted)
+- **Observability**:
+  - Prometheus (metrics)
+  - Grafana (dashboards)
+  - Jaeger (distributed tracing)
+  - Structlog (structured logging)
+- **Resilience**: Circuit breaker (pybreaker) + Retry (tenacity)
 - **Language**: Python 3.12+
 - **Dependencies**: See `requirements.txt`
+
+## MLOps Setup
+
+For complete MLOps setup with monitoring, observability, and LLM provider toggle:
+
+**📖 See [MLOPS_SETUP.md](MLOPS_SETUP.md) for detailed guide**
+
+Quick start with full stack:
+```bash
+# Setup Ollama (optional, for self-hosted LLM)
+./setup-ollama.sh
+
+# Start all services (API + Monitoring)
+docker-compose up -d
+
+# Access services:
+# - API: http://localhost:8000
+# - Grafana: http://localhost:3001 (admin/admin)
+# - Prometheus: http://localhost:9090
+# - Jaeger: http://localhost:16686
+```
+
+## Docker Build & Push
+
+To build and push the Docker image to Docker Hub:
+
+```bash
+./build-and-push.sh           # Push as spacecrab/trackster:latest
+./build-and-push.sh v1.0.0    # Push with a specific version tag
+```
+
+The script automatically:
+- Builds the Docker image with both backend and frontend
+- Tags as `spacecrab/trackster:TAG` and `spacecrab/trackster:latest`
+- Prompts for Docker Hub login if needed
+- Pushes to Docker Hub
+
+## Homelab Deployment
+
+For deploying Trackster to a Kubernetes homelab environment:
+
+- See **[Homelab Deployment Guide](../homelab/k8s/applications/trackster/README.md)**
+- Quick start: Run `../homelab/k8s/applications/trackster/deploy.sh`
+- Docker image: `spacecrab/trackster:latest` (includes both backend and frontend)
+- Uses persistent storage for SQLite database
+- Supports LoadBalancer and Ingress access
 
 ## AI Summary Setup
 

@@ -1,11 +1,65 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from datetime import datetime
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import SQLAlchemyError
 from database import SessionLocal, NoteDB, SummaryDB
 from ai_service import generate_notes_summary
+from config import settings
+from monitoring.logging_config import setup_logging, get_logger
+from monitoring.tracing import setup_tracing, instrument_fastapi
+from monitoring.metrics import MetricsCollector
+from prometheus_client import make_asgi_app
+from prometheus_fastapi_instrumentator import Instrumentator
 
-app = FastAPI()
+# Initialize logging
+setup_logging(
+    service_name=settings.otel_service_name,
+    log_level="INFO" if not settings.debug else "DEBUG"
+)
+
+logger = get_logger(__name__)
+
+# Initialize FastAPI app
+app = FastAPI(
+    title=settings.app_name,
+    description="Personal note-taking journal with AI-powered summaries and MLOps observability",
+    version="2.0.0"
+)
+
+# Setup OpenTelemetry tracing
+tracer = setup_tracing(
+    service_name=settings.otel_service_name,
+    jaeger_endpoint=settings.otel_exporter_jaeger_endpoint,
+    enabled=True
+)
+
+# Instrument FastAPI with OpenTelemetry
+instrument_fastapi(app)
+
+# Setup Prometheus metrics
+if settings.prometheus_enabled:
+    # Mount Prometheus metrics endpoint
+    metrics_app = make_asgi_app()
+    app.mount("/metrics", metrics_app)
+
+    # Instrument FastAPI with Prometheus
+    Instrumentator().instrument(app).expose(app, endpoint="/metrics-internal")
+
+    logger.info("Prometheus metrics enabled at /metrics")
+
+# Set application info
+MetricsCollector.set_app_info(
+    version="2.0.0",
+    llm_provider=settings.llm_provider
+)
+
+logger.info(
+    "Application started",
+    llm_provider=settings.llm_provider,
+    prometheus_enabled=settings.prometheus_enabled
+)
 
 
 class Note(BaseModel):
@@ -16,8 +70,57 @@ def get_db():
     db = SessionLocal()
     try:
         yield db
+    except Exception:
+        db.rollback()
+        raise
     finally:
         db.close()
+
+
+# Global exception handlers
+@app.exception_handler(SQLAlchemyError)
+async def sqlalchemy_exception_handler(request: Request, exc: SQLAlchemyError):
+    return JSONResponse(
+        status_code=500,
+        content={"success": False, "detail": "Database operation failed"}
+    )
+
+
+@app.exception_handler(Exception)
+async def general_exception_handler(request: Request, exc: Exception):
+    return JSONResponse(
+        status_code=500,
+        content={"success": False, "detail": "An unexpected error occurred"}
+    )
+
+
+@app.get("/health")
+def health_check():
+    """
+    Basic health check endpoint.
+    Returns 200 if the service is running.
+    """
+    return {
+        "status": "healthy",
+        "service": settings.app_name,
+        "llm_provider": settings.llm_provider
+    }
+
+
+@app.get("/health/providers")
+def health_check_providers():
+    """
+    Check health of all LLM providers.
+    Returns health status for each provider.
+    """
+    from ai_service import provider_factory
+
+    health_status = provider_factory.health_check_all()
+
+    return {
+        "status": "healthy" if any(health_status.values()) else "unhealthy",
+        "providers": health_status
+    }
 
 
 @app.get("/hello")
