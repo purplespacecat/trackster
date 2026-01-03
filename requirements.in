@@ -1,0 +1,12 @@
+# Core Production Dependencies
+# This file defines the direct dependencies for the project
+# Use pip-compile to generate requirements.txt from this file
+
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+sqlalchemy
+reflex
+google-genai
+python-dotenv

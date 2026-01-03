@@ -1,5 +1,7 @@
+# Reflex build artifacts
 assets/external/
-.web
+.web/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -131,4 +133,42 @@ dmypy.json
 *.swo
 *~
 .DS_Store
+
+# Database files
 *.db
+*.db-journal
+data/*.db
+data/*.db-journal
+
+# Application data directory (keep structure, ignore data)
+data/*
+!data/.gitkeep
+!data/README.md
+
+# Alembic
+alembic/versions/__pycache__/
+
+# Docker
+*.dockerignore
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Coverage reports
+.coverage
+coverage.xml
+htmlcov/
+
+# Build artifacts
+dist/
+build/

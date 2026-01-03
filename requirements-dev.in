@@ -1,0 +1,28 @@
+# Development Dependencies
+# This file defines direct development dependencies
+# Use pip-compile to generate requirements-dev.txt from this file
+
+# Include production dependencies
+-r requirements.txt
+
+# Testing
+pytest
+pytest-asyncio
+pytest-cov
+httpx
+
+# Code Quality
+black
+flake8
+isort
+mypy
+
+# Database Migrations
+alembic
+
+# Dependency Management
+pip-tools
+
+# Development Tools
+ipython
+ipdb
