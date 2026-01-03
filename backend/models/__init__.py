@@ -1,2 +1,5 @@
-# Database models package
-# TODO: Move database.py content here
+"""Database models package."""
+
+from .database import Base, NoteDB, SummaryDB, SessionLocal, get_db, engine
+
+__all__ = ["Base", "NoteDB", "SummaryDB", "SessionLocal", "get_db", "engine"]

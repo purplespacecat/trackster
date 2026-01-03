@@ -13,7 +13,7 @@ def test_db():
     TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
     # Create tables
-    from database import Base
+    from backend.models import Base
     Base.metadata.create_all(bind=engine)
 
     db = TestingSessionLocal()

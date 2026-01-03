@@ -25,9 +25,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
 COPY main.py .
-COPY database.py .
-COPY ai_service.py .
 COPY rxconfig.py .
+COPY .env .
+COPY config/ ./config/
+COPY backend/ ./backend/
 COPY app_reflex/ ./app_reflex/
 COPY assets/ ./assets/
 

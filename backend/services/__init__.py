@@ -1,2 +1,5 @@
-# Services package
-# TODO: Move ai_service.py here
+"""Services package for business logic."""
+
+from .ai_service import generate_notes_summary
+
+__all__ = ["generate_notes_summary"]

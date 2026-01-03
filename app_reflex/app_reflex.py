@@ -1,9 +1,15 @@
 import reflex as rx
 import httpx
 from datetime import datetime
+import sys
+import os
 
-# API base URL
-API_URL = "http://localhost:8000"
+# Add parent directory to path to import config
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from config import settings
+
+# API base URL from config
+API_URL = settings.api_base_url
 
 
 class State(rx.State):

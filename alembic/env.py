@@ -5,7 +5,7 @@ from sqlalchemy import engine_from_config, pool
 from alembic import context
 
 # Import your models' Base for autogenerate support
-from database import Base
+from backend.models import Base
 
 # Import config settings
 from config import settings

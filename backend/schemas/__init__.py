@@ -1,4 +1,21 @@
-# Pydantic schemas package
-# TODO: Create Pydantic models for API request/response validation
-# - note.py: NoteCreate, NoteResponse, NoteListResponse
-# - summary.py: SummaryResponse
+"""Pydantic schemas for API request/response validation."""
+
+from .note import (
+    NoteCreate,
+    NoteResponse,
+    NoteCreateResponse,
+    NoteListResponse,
+    NoteDeleteResponse,
+)
+from .summary import SummaryData, SummaryResponse, SummaryCreateResponse
+
+__all__ = [
+    "NoteCreate",
+    "NoteResponse",
+    "NoteCreateResponse",
+    "NoteListResponse",
+    "NoteDeleteResponse",
+    "SummaryData",
+    "SummaryResponse",
+    "SummaryCreateResponse",
+]

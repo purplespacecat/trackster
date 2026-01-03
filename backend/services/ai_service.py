@@ -1,18 +1,12 @@
+"""AI service for generating note summaries using Google Gemini."""
+
 from google import genai
-from google.genai import types
-import os
-from dotenv import load_dotenv
+from config import settings
 
-# Load environment variables
-load_dotenv()
-
-# Configure Gemini API with the new SDK
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-
-# Initialize the client
+# Initialize the Gemini client
 client = None
-if GEMINI_API_KEY:
-    client = genai.Client(api_key=GEMINI_API_KEY)
+if settings.gemini_api_key:
+    client = genai.Client(api_key=settings.gemini_api_key)
 
 
 def generate_notes_summary(notes: list[dict], count: int = 6) -> str:
@@ -53,8 +47,7 @@ Please provide a thoughtful summary that includes:
 Keep the summary concise but insightful."""
 
     try:
-        # gemini-2.5-flash-lite
-        #  (most stable free model)
+        # Use gemini-2.5-flash-lite (most stable free model)
         response = client.models.generate_content(
             model="gemini-2.5-flash-lite", contents=prompt
         )
